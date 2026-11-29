@@ -16,6 +16,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Dotnetstore.IntegrationFlow.SqlServer" />
+    <PackageReference Include="Dotnetstore.IntegrationFlow.Testing.Xunit" />
+    <PackageReference Include="Dotnetstore.IntegrationFlow.Wolverine" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Testcontainers.MsSql" />
     <PackageReference Include="Shouldly" />

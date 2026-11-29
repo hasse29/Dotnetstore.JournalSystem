@@ -33,12 +33,19 @@ internal sealed class ApiTestHost : IAsyncDisposable
 
     internal HttpClient Client { get; }
 
-    internal static async Task<ApiTestHost> CreateAsync(
+    internal static Task<ApiTestHost> CreateAsync(
         SqlServerFixture fixture,
         CancellationToken cancellationToken,
-        bool withBootstrapAdmin = false)
+        bool withBootstrapAdmin = false) =>
+        CreateAsync(fixture.CreateDatabaseConnectionString(), cancellationToken, withBootstrapAdmin: withBootstrapAdmin);
+
+    /// <summary>Starts the Host against a database that does not exist yet.</summary>
+    internal static async Task<ApiTestHost> CreateAsync(
+        string connectionString,
+        CancellationToken cancellationToken,
+        bool withBootstrapAdmin = false,
+        Action<IServiceCollection>? configureServices = null)
     {
-        var connectionString = fixture.CreateDatabaseConnectionString();
         var settings = new Dictionary<string, string?>
         {
             ["ConnectionStrings:" + OrganizationExtensions.DatabaseConnectionName] = connectionString,
@@ -53,7 +60,7 @@ internal sealed class ApiTestHost : IAsyncDisposable
         }
 
         await TestDatabase.ProvisionAsync(connectionString, cancellationToken);
-        var factory = TestHost.Create("Production", settings);
+        var factory = TestHost.Create("Production", settings, configureServices);
         await factory.Services.InitializeOrganizationDatabaseAsync(cancellationToken);
         await factory.Services.InitializeContactDatabaseAsync(cancellationToken);
 
